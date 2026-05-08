@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO & GBP Manager</title>
+<style>
+:root {
+  --primary:#4F46E5;--primary-hover:#4338CA;--primary-light:#EEF2FF;
+  --success:#10B981;--success-light:#D1FAE5;--success-dark:#065F46;
+  --warning:#F59E0B;--warning-light:#FEF3C7;--warning-dark:#92400E;
+  --danger:#EF4444;--danger-light:#FEE2E2;--danger-dark:#991B1B;
+  --g50:#F9FAFB;--g100:#F3F4F6;--g200:#E5E7EB;--g300:#D1D5DB;
+  --g400:#9CA3AF;--g500:#6B7280;--g600:#4B5563;--g700:#374151;
+  --g800:#1F2937;--g900:#111827;
+  --sb:280px;--r:12px;--rs:8px;--sh:0 1px 4px rgba(0,0,0,.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#EEEFFE;color:var(--g800);min-height:100vh;font-size:14px;}
+.layout{display:flex;min-height:100vh;}
+.main{margin-left:var(--sb);flex:1;padding:28px 32px;}
+/* SIDEBAR */
+.sidebar{width:var(--sb);background:white;border-right:1px solid var(--g200);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow:hidden;}
+.sb-top{padding:16px;border-bottom:1px solid var(--g100);flex-shrink:0;}
+.logo-row{display:flex;align-items:center;gap:9px;}
+.logo-icon{width:32px;height:32px;background:var(--primary);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-icon svg{width:17px;height:17px;color:white;}
+.logo-name{font-size:13.5px;font-weight:700;color:var(--g900);}
+.logo-sub{font-size:10.5px;color:var(--g400);margin-top:1px;}
+.sb-nav{padding:10px 8px 0;flex-shrink:0;}
+.nav-btn{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:none;background:none;border-radius:var(--rs);font-size:13px;color:var(--g600);cursor:pointer;margin-bottom:2px;transition:all .15s;text-align:left;font-family:inherit;}
+.nav-btn:hover{background:var(--g50);color:var(--g900);}
+.nav-btn.active{background:var(--primary-light);color:var(--primary);font-weight:500;}
+.nav-btn svg{width:15px;height:15px;flex-shrink:0;}
+.sb-biz{flex:1;overflow-y:auto;padding:0 8px 8px;min-height:0;}
+.sb-lbl{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--g400);padding:12px 6px 5px;}
+.biz-card{padding:9px 11px;border-radius:var(--rs);cursor:pointer;margin-bottom:3px;border:1px solid transparent;transition:all .15s;display:flex;align-items:center;justify-content:space-between;}
+.biz-card:hover{background:var(--g50);border-color:var(--g200);}
+.biz-card.sel{background:var(--primary-light);border-color:#C7D2FE;}
+.biz-n{font-size:13px;font-weight:500;color:var(--g800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.biz-card.sel .biz-n{color:var(--primary);}
+.biz-a{font-size:11.5px;color:var(--g400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+.add-btn{margin:6px 8px 0;width:calc(100% - 16px);padding:8px;border:1.5px dashed var(--g300);border-radius:var(--rs);background:none;cursor:pointer;font-size:13px;color:var(--g500);font-family:inherit;transition:all .15s;}
+.add-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light);}
+.sb-foot{padding:12px 14px;border-top:1px solid var(--g100);flex-shrink:0;}
+.sb-foot label{font-size:11px;font-weight:500;color:var(--g500);display:block;margin-bottom:5px;}
+.key-inp{width:100%;border:1px solid var(--g200);border-radius:var(--rs);padding:6px 9px;font-size:11.5px;font-family:monospace;color:var(--g700);background:var(--g50);}
+.key-inp:focus{outline:none;border-color:var(--primary);}
+.key-st{font-size:11px;margin-top:4px;}
+.key-st.ok{color:var(--success);}
+.key-st.bad{color:var(--danger);}
+.ver{font-size:10.5px;color:var(--g400);margin-top:7px;text-align:center;}
+/* CARDS */
+.card{background:white;border:1px solid var(--g200);border-radius:var(--r);padding:22px 24px;box-shadow:var(--sh);}
+.ptitle{font-size:14.5px;font-weight:600;color:var(--g900);margin-bottom:16px;}
+/* HERO */
+.hero{background:linear-gradient(135deg,#4F46E5,#7C3AED);border-radius:var(--r);padding:28px 32px;color:white;margin-bottom:22px;}
+.hero h1{font-size:22px;font-weight:700;margin-bottom:6px;}
+.hero p{font-size:13.5px;opacity:.85;}
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px;}
+.stat-card{background:white;border:1px solid var(--g200);border-radius:var(--r);padding:20px;box-shadow:var(--sh);}
+.stat-num{font-size:32px;font-weight:700;color:var(--g900);line-height:1;}
+.stat-lbl{font-size:12px;color:var(--g500);margin-bottom:8px;}
+/* BIZ HEADER */
+.biz-hdr{background:white;border:1px solid var(--g200);border-radius:var(--r);padding:20px 24px;display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;box-shadow:var(--sh);gap:16px;}
+.biz-hdr h2{font-size:18px;font-weight:700;color:var(--g900);}
+.biz-meta{font-size:12.5px;color:var(--g500);margin-top:5px;display:flex;align-items:center;gap:5px;}
+.biz-meta svg{width:12px;height:12px;flex-shrink:0;}
+.biz-links{display:flex;gap:10px;margin-top:7px;flex-wrap:wrap;}
+.biz-lnk{font-size:12px;color:var(--primary);display:flex;align-items:center;gap:4px;text-decoration:none;}
+.biz-lnk:hover{text-decoration:underline;}
+.tab-btns{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;}
+.tab-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--g200);background:white;color:var(--g600);transition:all .15s;font-family:inherit;}
+.tab-btn:hover{background:var(--g50);}
+.tab-btn.active{background:var(--primary);color:white;border-color:var(--primary);}
+.tab-btn svg{width:14px;height:14px;}
+/* FORMS */
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:12.5px;font-weight:500;color:var(--g700);margin-bottom:5px;}
+.fg input,.fg textarea,.fg select{width:100%;padding:9px 12px;border:1px solid var(--g300);border-radius:var(--rs);font-size:13.5px;color:var(--g800);font-family:inherit;transition:border-color .15s;background:white;}
+.fg input:focus,.fg textarea:focus,.fg select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.08);}
+.fg textarea{resize:vertical;min-height:76px;line-height:1.6;}
+.hint{font-size:11px;color:var(--g400);margin-top:4px;}
+.fg-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+/* KEYWORDS */
+.kw-wrap{display:flex;flex-wrap:wrap;gap:5px;padding:7px 10px;border:1px solid var(--g300);border-radius:var(--rs);min-height:42px;cursor:text;background:white;transition:border-color .15s;}
+.kw-wrap:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.08);}
+.kw-wrap input{border:none;outline:none;font-size:13px;flex:1;min-width:80px;font-family:inherit;background:transparent;padding:1px 2px;}
+.kw-tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 9px;border-radius:20px;background:var(--primary-light);color:var(--primary);cursor:pointer;user-select:none;}
+.kw-tag:hover{background:#C7D2FE;}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--rs);font-size:13.5px;font-weight:500;cursor:pointer;border:none;font-family:inherit;transition:all .15s;}
+.btn-p{background:var(--primary);color:white;}
+.btn-p:hover{background:var(--primary-hover);}
+.btn-p:disabled{opacity:.45;cursor:not-allowed;}
+.btn-s{background:white;color:var(--g700);border:1px solid var(--g300);}
+.btn-s:hover{background:var(--g50);}
+.bsm{padding:5px 12px;font-size:12px;}
+.bfull{width:100%;justify-content:center;}
+/* POSTS */
+.posts-wrap{display:flex;flex-direction:column;gap:10px;}
+.post-card{background:var(--g50);border:1px solid var(--g200);border-radius:var(--rs);padding:14px 16px;}
+.post-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+.post-pill{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--primary-light);color:var(--primary);}
+.cp{font-size:11px;padding:2px 8px;border-radius:20px;margin-left:6px;font-weight:500;}
+.cs{background:#E0E7FF;color:#3730A3;}
+.cl{background:#D1FAE5;color:#065F46;}
+.cr{background:#FEF3C7;color:#92400E;}
+.cf{background:#FCE7F3;color:#9D174D;}
+.co{background:#EDE9FE;color:#5B21B6;}
+.post-meta{display:flex;align-items:center;gap:8px;}
+.char-info{font-size:11.5px;color:var(--g400);}
+.char-warn{color:var(--danger);}
+.post-body{font-size:13.5px;line-height:1.75;color:var(--g700);white-space:pre-wrap;}
+/* SCORE */
+.sw{margin-bottom:12px;}
+.sw-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.sw-lbl{font-size:13px;font-weight:500;color:var(--g700);}
+.sw-val{font-size:13.5px;font-weight:700;}
+.sw-bg{height:9px;background:var(--g200);border-radius:20px;overflow:hidden;}
+.sw-fill{height:100%;border-radius:20px;transition:width .5s;}
+.sg{background:var(--success);}
+.sw2{background:var(--warning);}
+.sb2{background:var(--danger);}
+/* AUDIT */
+.aud-sec{margin-bottom:16px;}
+.aud-grp{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--g500);margin-bottom:10px;}
+.check-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--g100);gap:12px;}
+.ck-lbl{font-size:13.5px;color:var(--g700);}
+.ck-desc{font-size:11.5px;color:var(--g400);margin-top:2px;}
+.tog-grp{display:flex;gap:6px;flex-shrink:0;}
+.tog{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--g300);background:white;color:var(--g500);font-family:inherit;transition:all .15s;}
+.tog.y.on{background:var(--success-light);border-color:var(--success);color:var(--success-dark);}
+.tog.n.on{background:var(--danger-light);border-color:var(--danger);color:var(--danger-dark);}
+select.csel{padding:5px 9px;border:1px solid var(--g300);border-radius:var(--rs);font-size:12.5px;font-family:inherit;color:var(--g700);background:white;cursor:pointer;}
+.ri{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid var(--g100);}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.dg{background:var(--success);}
+.dw{background:var(--warning);}
+.db{background:var(--danger);}
+.rfi{font-size:13.5px;font-weight:500;}
+.rac{font-size:12px;color:var(--g500);margin-top:3px;}
+.ptag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;margin-left:8px;}
+.ph{background:var(--danger-light);color:var(--danger-dark);}
+.pm{background:var(--warning-light);color:var(--warning-dark);}
+.pl{background:var(--success-light);color:var(--success-dark);}
+.sw-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.scard{border-radius:var(--rs);padding:14px 16px;}
+.scard.str{background:var(--success-light);border:1px solid #6EE7B7;}
+.scard.wk{background:var(--danger-light);border:1px solid #FCA5A5;}
+.sc-t{font-size:12px;font-weight:700;margin-bottom:9px;text-transform:uppercase;letter-spacing:.06em;}
+.scard.str .sc-t{color:var(--success-dark);}
+.scard.wk .sc-t{color:var(--danger-dark);}
+.si{font-size:13px;padding:3px 0;display:flex;align-items:flex-start;gap:6px;color:var(--g700);}
+/* BLOG TABS */
+.blog-tabs{display:flex;gap:0;margin-bottom:20px;border:1px solid var(--g300);border-radius:var(--rs);overflow:hidden;width:fit-content;}
+.bmt{padding:9px 22px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:white;color:var(--g600);font-family:inherit;transition:all .15s;}
+.bmt.active{background:var(--primary);color:white;}
+/* RICH TEXT EDITOR */
+.ed-layout{display:grid;grid-template-columns:1fr 270px;gap:20px;align-items:start;}
+.ed-shell{background:white;border:1px solid var(--g200);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;}
+.ed-tb{display:flex;flex-wrap:wrap;gap:3px;padding:10px 12px;border-bottom:1px solid var(--g200);background:var(--g50);}
+.tb-sep{width:1px;background:var(--g300);margin:2px 5px;align-self:stretch;}
+.tbb{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;padding:0 7px;border:none;background:none;border-radius:5px;cursor:pointer;font-size:13px;color:var(--g600);font-family:inherit;transition:all .12s;}
+.tbb:hover{background:var(--g200);color:var(--g900);}
+.tb-sel{height:28px;border:1px solid var(--g300);border-radius:5px;font-size:12.5px;padding:0 7px;font-family:inherit;color:var(--g700);background:white;cursor:pointer;}
+.tb-sel:focus{outline:none;border-color:var(--primary);}
+.ed-title{width:100%;padding:16px 20px 12px;font-size:22px;font-weight:700;color:var(--g900);border:none;outline:none;font-family:inherit;border-bottom:1px solid var(--g100);}
+.ed-title::placeholder{color:var(--g300);}
+.ed-body{min-height:440px;padding:20px;font-size:15px;line-height:1.85;color:var(--g700);outline:none;}
+.ed-body h1{font-size:26px;font-weight:700;color:var(--g900);margin:20px 0 10px;}
+.ed-body h2{font-size:21px;font-weight:700;color:var(--g900);margin:18px 0 8px;}
+.ed-body h3{font-size:17px;font-weight:600;color:var(--g800);margin:14px 0 6px;}
+.ed-body p{margin-bottom:12px;}
+.ed-body ul,.ed-body ol{padding-left:22px;margin-bottom:12px;}
+.ed-body li{margin-bottom:4px;}
+.ed-body a{color:var(--primary);text-decoration:underline;}
+.ed-body blockquote{border-left:3px solid var(--primary);padding-left:14px;color:var(--g500);font-style:italic;margin:12px 0;}
+.ed-foot{padding:10px 16px;border-top:1px solid var(--g100);display:flex;justify-content:space-between;align-items:center;background:var(--g50);}
+.wc-lbl{font-size:12px;color:var(--g400);}
+.ed-sb{display:flex;flex-direction:column;gap:12px;}
+.sc2{background:white;border:1px solid var(--g200);border-radius:var(--r);padding:16px;box-shadow:var(--sh);}
+.sc2-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--g400);margin-bottom:12px;}
+.scf{margin-bottom:10px;}
+.scf label{font-size:12px;font-weight:500;color:var(--g600);display:block;margin-bottom:4px;}
+.scf input,.scf textarea{width:100%;padding:7px 10px;border:1px solid var(--g300);border-radius:var(--rs);font-size:13px;font-family:inherit;color:var(--g800);}
+.scf input:focus,.scf textarea:focus{outline:none;border-color:var(--primary);}
+.scf textarea{resize:vertical;min-height:56px;}
+.lbl-tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 8px;border-radius:20px;background:var(--g100);color:var(--g600);cursor:pointer;margin:2px;}
+.lbl-tag:hover{background:var(--danger-light);color:var(--danger);}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:999;}
+.modal{background:white;border-radius:var(--r);padding:28px;width:94%;max-width:500px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.2);}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.modal-hdr h2{font-size:17px;font-weight:700;color:var(--g900);}
+.modal-x{background:none;border:none;cursor:pointer;color:var(--g400);font-size:22px;line-height:1;padding:2px;}
+.modal-x:hover{color:var(--g700);}
+.modal-ft{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;}
+/* MISC */
+.two-col{display:grid;grid-template-columns:290px 1fr;gap:20px;align-items:start;}
+.alert{padding:10px 14px;border-radius:var(--rs);font-size:13px;margin-bottom:12px;}
+.alert-e{background:var(--danger-light);color:var(--danger-dark);}
+.gen{text-align:center;padding:52px 24px;}
+.bspin{width:38px;height:38px;border:3px solid var(--g200);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px;}
+.spin-l{font-size:14px;font-weight:500;color:var(--g700);margin-bottom:5px;}
+.spin-s{font-size:12px;color:var(--g400);}
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;}
+.spd{width:14px;height:14px;border:2px solid var(--g300);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.empty{text-align:center;padding:52px 24px;}
+.ei{font-size:38px;margin-bottom:12px;}
+.empty h3{font-size:15px;font-weight:600;color:var(--g600);margin-bottom:7px;}
+.empty p{font-size:13px;color:var(--g400);margin-bottom:18px;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--g300);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="sb-top">
+    <div class="logo-row">
+      <div class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div>
+      <div><div class="logo-name">SEO & GBP Manager</div><div class="logo-sub">Gemini API · v4.0</div></div>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <button class="nav-btn active" onclick="goHome()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </button>
+  </div>
+  <div class="sb-biz">
+    <div class="sb-lbl">Your Businesses</div>
+    <div id="sb-list"></div>
+  </div>
+  <button class="add-btn" onclick="openModal()">+ Add New Business</button>
+  <div class="sb-foot">
+    <label>Gemini API Key</label>
+    <input class="key-inp" type="password" id="apiKey" placeholder="AIzaSy..." oninput="onKey(this.value)" />
+    <div class="key-st bad" id="keySt">⚠ Enter key to enable AI</div>
+    <div class="ver">v4.0 · SEO & GBP Manager</div>
+  </div>
+</aside>
+<main class="main" id="main"></main>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="modal" style="display:none;">
+  <div class="modal">
+    <div class="modal-hdr"><h2 id="m-ttl">Add New Business</h2><button class="modal-x" onclick="closeModal()">×</button></div>
+    <div class="fg"><label>Business Name *</label><input type="text" id="m-name" placeholder="e.g. La Finestra" /></div>
+    <div class="fg"><label>Real Address *</label><input type="text" id="m-addr" placeholder="e.g. Av. Conde Valbom Nº52-A, 1050-069 Lisboa, Portugal" /></div>
+    <div class="fg">
+      <label>Target Keywords (SEO)</label>
+      <div class="kw-wrap" id="m-kw" onclick="this.querySelector('input')?.focus()"></div>
+      <button class="btn btn-s bsm" id="m-kw-btn" onclick="mSuggestKw()" style="margin-top:8px;">✨ Auto-Suggest Keywords</button>
+      <div class="hint">Press Enter after each keyword</div>
+    </div>
+    <div class="fg-grid">
+      <div class="fg"><label>GBP Link</label><input type="text" id="m-gbp" placeholder="https://g.co/kgs/..." /></div>
+      <div class="fg"><label>Map Link</label><input type="text" id="m-map" placeholder="https://maps.google.com/..." /></div>
+    </div>
+    <div class="fg"><label>Overview Link</label><input type="text" id="m-ov" placeholder="https://..." /><div class="hint">Link to website overview or about page</div></div>
+    <div id="m-err"></div>
+    <div class="modal-ft">
+      <button class="btn btn-s" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-p" onclick="saveBiz()">Save Business</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* STATE */
+const S={
+  key:'',businesses:[],selId:null,tab:'content',blogMode:'write',
+  mKw:[],pKw:[],stats:{posts:0,audits:0,blogs:0},editId:null,
+  lastPosts:[],lastAudit:'',auditData:{},savedContent:null,
+  edContent:'',edTitle:'',edKw:'',edMeta:'',edLabels:[],
+};
+
+/* STORAGE */
+function save(){
+  localStorage.setItem('gbp4_biz',JSON.stringify(S.businesses));
+  localStorage.setItem('gbp4_stats',JSON.stringify(S.stats));
+  if(S.key)localStorage.setItem('gbp4_key',S.key);
+}
+function load(){
+  try{
+    const b=localStorage.getItem('gbp4_biz'),st=localStorage.getItem('gbp4_stats'),k=localStorage.getItem('gbp4_key');
+    if(b)S.businesses=JSON.parse(b);
+    if(st)S.stats={...S.stats,...JSON.parse(st)};
+    if(k){S.key=k;g('apiKey').value=k;setKeySt(true);}
+  }catch(e){}
+}
+
+/* API KEY */
+function onKey(val){S.key=val.trim();save();setKeySt(!!S.key);}
+function setKeySt(ok){const el=g('keySt');el.textContent=ok?'✓ API key saved — AI ready':'⚠ Enter key to enable AI';el.className='key-st '+(ok?'ok':'bad');}
+
+/* GEMINI API — same fetch() from step1.html, wrapped as a function */
+async function ai(prompt,max=5000){
+  if(!S.key)throw new Error('No API key. Paste your Gemini key in the sidebar (free at aistudio.google.com/api-keys).');
+  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${S.key}`,
+    {method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:max}})});
+  if(res.status===400)throw new Error('Invalid API key. Check aistudio.google.com/api-keys.');
+  if(res.status===429)throw new Error('Rate limit hit (free tier: 10 req/min). Wait 30 seconds and retry.');
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||`API error ${res.status}`);}
+  const d=await res.json();
+  return d.candidates[0].content.parts[0].text;
+}
+
+/* 6-CATEGORY STRATEGY — your content design */
+const CATS=['Services','Location','Reviews & Testimonials','FAQ','Promotions & Offers','Services'];
+const INSTR={
+  'Services':[
+    'Highlight a specific service, specialty or signature offering. Describe what makes the experience unique — taste, quality, craftsmanship. Make the reader want to experience it. No full street address. No phone number.',
+    'Highlight a different service angle — the expertise, the process, the passion behind what they do. Focus on what makes this business stand out. No address. No phone number.',
+  ],
+  'Location':[
+    'Describe the neighbourhood and area vibe. How does it feel to arrive? What makes the location special? Mention the area name naturally but NOT the full street address or phone number.',
+    'Write from a customer perspective — walking in, sitting down, taking in the atmosphere. Capture the feeling of being there. No full address. No phone number.',
+  ],
+  'Reviews & Testimonials':[
+    'Write a post inspired by what happy customers say and feel about this place. Use their emotions and experiences. Encourage others to come and experience it.',
+    'Highlight something specific customers consistently love and praise — the service warmth, a dish, the atmosphere. Make it feel genuine and human.',
+  ],
+  'FAQ':[
+    'Answer one common question a new customer would ask before visiting — about bookings, dietary options, parking, or what to order. End with a friendly invitation to visit.',
+    'Address another frequently asked question in a helpful and inviting way. Share useful info that removes hesitation and encourages a first visit.',
+  ],
+  'Promotions & Offers':[
+    'Announce a current offer, seasonal special or limited menu item. Create a sense of occasion and warmth. No phone number in the post.',
+    'Highlight a weekend deal, lunch special, happy hour or loyalty reward. Make it feel like an exclusive opportunity not to miss.',
+  ],
+};
+function getInstr(cat,count){const arr=INSTR[cat]||INSTR['Services'];return arr[count%arr.length];}
+
+/* BUSINESS CRUD */
+function openModal(id=null){
+  S.editId=id;S.mKw=[];
+  g('m-ttl').textContent=id?'Edit Business':'Add New Business';
+  g('m-err').innerHTML='';
+  if(id){
+    const b=S.businesses.find(b=>b.id===id);
+    g('m-name').value=b.name;g('m-addr').value=b.address;
+    g('m-gbp').value=b.gbpLink||'';g('m-map').value=b.mapLink||'';
+    g('m-ov').value=b.overviewLink||'';
+    S.mKw=[...(b.keywords||[])];
+  }else{
+    ['m-name','m-addr','m-gbp','m-map','m-ov'].forEach(i=>g(i).value='');
+  }
+  renderMKw();g('modal').style.display='flex';
+}
+function closeModal(){g('modal').style.display='none';S.editId=null;}
+function saveBiz(){
+  const name=v('m-name'),addr=v('m-addr');
+  if(!name||!addr){g('m-err').innerHTML='<div class="alert alert-e">Name and address are required.</div>';return;}
+  const biz={id:S.editId||String(Date.now()),name,address:addr,gbpLink:v('m-gbp'),mapLink:v('m-map'),overviewLink:v('m-ov'),keywords:[...S.mKw],addedAt:new Date().toISOString()};
+  if(S.editId){const i=S.businesses.findIndex(b=>b.id===S.editId);if(i>-1){biz.addedAt=S.businesses[i].addedAt;S.businesses[i]=biz;}}
+  else{S.businesses.push(biz);S.selId=biz.id;}
+  save();closeModal();renderSB();renderMain();
+}
+function selectBiz(id){S.selId=id;S.tab='content';S.pKw=[];renderSB();renderMain();}
+function goHome(){S.selId=null;renderSB();renderMain();}
+
+/* KEYWORDS */
+function addKw(arr,kw){const k=kw.trim().replace(/,$/,'');if(k&&!arr.includes(k))arr.push(k);}
+function rmKw(arr,kw){const i=arr.indexOf(kw);if(i>-1)arr.splice(i,1);}
+function renderMKw(){
+  const w=g('m-kw');if(!w)return;
+  w.innerHTML=S.mKw.map(k=>`<span class="kw-tag" onclick="rmMKw('${esc(k)}')">${esc(k)} ×</span>`).join('')
+    +`<input type="text" placeholder="${S.mKw.length?'Add keyword...':'e.g. Portuguese restaurant Lisbon'}" onkeydown="if(event.key==='Enter'||event.key===','){addMKw(this.value);this.value='';event.preventDefault();}"/>`;
+}
+function addMKw(kw){addKw(S.mKw,kw);renderMKw();}
+function rmMKw(kw){rmKw(S.mKw,kw);renderMKw();}
+async function mSuggestKw(){
+  const name=v('m-name');if(!name){alert('Enter business name first.');return;}
+  const btn=g('m-kw-btn');btn.disabled=true;btn.innerHTML='<span class="spd"></span> Suggesting...';
+  try{const t=await ai(`Suggest 8 targeted local SEO keywords for: ${name}, ${v('m-addr')||'unknown location'}. Return ONLY comma-separated list.`,150);t.split(',').forEach(k=>addKw(S.mKw,k.trim()));renderMKw();}catch(e){alert(e.message);}
+  btn.disabled=false;btn.textContent='✨ Auto-Suggest Keywords';
+}
+function renderPKw(){
+  const w=g('p-kw');if(!w)return;
+  w.innerHTML=S.pKw.map(k=>`<span class="kw-tag" onclick="rmPKw('${esc(k)}')">${esc(k)} ×</span>`).join('')
+    +`<input type="text" placeholder="${S.pKw.length?'Add more...':'Type keyword + Enter'}" onkeydown="if(event.key==='Enter'||event.key===','){addPKw(this.value);this.value='';event.preventDefault();}"/>`;
+}
+function addPKw(kw){addKw(S.pKw,kw);renderPKw();}
+function rmPKw(kw){rmKw(S.pKw,kw);renderPKw();}
+async function pSuggestKw(){
+  const b=S.businesses.find(b=>b.id===S.selId);if(!b)return;
+  if(b.keywords?.length){S.pKw=[...b.keywords];renderPKw();return;}
+  const btn=g('p-kw-btn');btn.disabled=true;btn.innerHTML='<span class="spd"></span> Suggesting...';
+  try{const t=await ai(`Suggest 8 targeted local SEO keywords for: ${b.name}, ${b.address}. Return ONLY comma-separated list.`,150);t.split(',').forEach(k=>addKw(S.pKw,k.trim()));renderPKw();}catch(e){alert(e.message);}
+  btn.disabled=false;btn.textContent='✨ Auto-Suggest';
+}
+
+/* CONTENT GENERATOR */
+async function generateContent(){
+  const b=S.businesses.find(b=>b.id===S.selId);
+  const days=parseInt(g('days-sel')?.value||'10');
+  const kwStr=S.pKw.join(', ');
+  const btn=g('gen-btn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Generating...';
+  setOut('content-out',`<div class="gen"><div class="bspin"></div><div class="spin-l">Writing ${days}-post plan for ${esc(b.name)}...</div><div class="spin-s">Each post follows your 6-category strategy. Takes 20-40 seconds.</div></div>`);
+  const rotation=[],catUsed={};
+  for(let i=0;i<days;i++){const cat=CATS[i%CATS.length];catUsed[cat]=(catUsed[cat]||0);rotation.push({num:i+1,cat,instr:getInstr(cat,catUsed[cat])});catUsed[cat]++;}
+  const area=b.address.split(',').slice(1,3).join(',').trim()||b.address;
+  const blocks=rotation.map(r=>`POST_${r.num} [${r.cat}]:\nInstruction: ${r.instr}`).join('\n\n');
+  const prompt=`You are an expert Google Business Profile content writer for local restaurants.
+
+Business: ${b.name}
+Area: ${area}
+SEO Keywords (use naturally): ${kwStr||'choose relevant local SEO keywords automatically'}
+
+CRITICAL RULES — every single post must follow:
+- Write BETWEEN 450 AND 500 CHARACTERS. Fill the character count. Do not write short posts.
+- Plain text only. NO asterisks, NO em dashes, NO bold markers, NO markdown, NO special symbols
+- NO full street address anywhere in any post
+- NO phone number anywhere in any post
+- Mention area or neighbourhood name naturally, never the full street
+- Include 2 to 3 emojis placed naturally in the text
+- End each post with a different soft call to action
+- Sound warm and human, not robotic or templated
+- Every post must feel completely different from the others
+
+Generate all ${days} posts now. Use EXACTLY these labels:
+
+${blocks}
+
+Output format:
+POST_1:
+[post text]
+
+POST_2:
+[post text]
+
+(continue for all ${days} posts)`;
+  try{
+    const text=await ai(prompt,7000);
+    const posts=[];
+    for(let i=1;i<=days;i++){const rx=new RegExp(`POST_${i}:\\n([\\s\\S]*?)(?=\\nPOST_${i+1}:|$)`);const m=text.match(rx);if(m)posts.push({num:i,text:m[1].trim(),cat:rotation[i-1].cat});}
+    S.lastPosts=posts;S.stats.posts+=posts.length;save();
+    const cc={'Services':'cs','Location':'cl','Reviews & Testimonials':'cr','FAQ':'cf','Promotions & Offers':'co'};
+    const html=posts.map(p=>{const ov=p.text.length>500,sh=p.text.length<400;
+      return `<div class="post-card"><div class="post-top"><div><span class="post-pill">Post ${p.num}</span><span class="cp ${cc[p.cat]||'cs'}">${esc(p.cat)}</span></div>
+        <div class="post-meta"><span class="char-info ${ov||sh?'char-warn':''}">${p.text.length}/500${sh?' ⚠ short':ov?' ⚠ over':''}</span>
+        <button class="btn btn-s bsm" onclick="cpPost(this,${p.num-1})">Copy</button></div></div>
+        <div class="post-body">${esc(p.text)}</div></div>`;}).join('');
+    const final=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div style="font-size:13.5px;font-weight:600;">${posts.length} posts — <span style="color:var(--primary);">${esc(b.name)}</span></div>
+      <div style="display:flex;gap:8px;"><button class="btn btn-s bsm" onclick="generateContent()">↻ Regenerate</button><button class="btn btn-s bsm" onclick="cpAll()">Copy all</button></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+        <span class="cp cs">Services</span><span class="cp cl">Location</span><span class="cp cr">Reviews</span><span class="cp cf">FAQ</span><span class="cp co">Promotions</span>
+        <span style="font-size:11.5px;color:var(--g400);align-self:center;margin-left:4px;">rotating</span>
+      </div>
+      <div class="posts-wrap">${html}</div>`;
+    S.savedContent={bizId:S.selId,html:final};
+    setOut('content-out',final);
+  }catch(e){setOut('content-out',`<div class="alert alert-e">${esc(e.message)}</div>`);}
+  btn.disabled=false;btn.innerHTML='Generate Content Plan';
+}
+function cpPost(btn,idx){navigator.clipboard.writeText(S.lastPosts[idx]?.text||'');btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',2000);}
+function cpAll(){navigator.clipboard.writeText(S.lastPosts.map(p=>`--- Post ${p.num} [${p.cat}] ---\n${p.text}`).join('\n\n'));}
+
+/* AUDIT CHECKLIST */
+const AQS=[
+  {id:'q1',g:'Profile Completeness',l:'Business name is correct and consistent',d:'Matches how it appears everywhere online',t:'yn'},
+  {id:'q2',g:'Profile Completeness',l:'Phone number is listed',d:'Correct local number visible on profile',t:'yn'},
+  {id:'q3',g:'Profile Completeness',l:'Website link is added',d:'Links to their main website',t:'yn'},
+  {id:'q4',g:'Profile Completeness',l:'Business hours are set',d:'Including special holiday hours',t:'yn'},
+  {id:'q5',g:'Profile Completeness',l:'Business description quality',d:'Is it detailed, keyword-rich, and compelling?',t:'sel',opts:['Not set','Too short or vague','Basic — could be improved','Good but missing keywords','Well-written and optimised']},
+  {id:'q6',g:'Profile Completeness',l:'Primary category is correct',d:'Right main business category selected',t:'yn'},
+  {id:'q7',g:'Profile Completeness',l:'Photos uploaded',d:'Interior, exterior, food or product photos',t:'sel',opts:['No photos','1 to 3 only','Some but outdated','Good number','Excellent — regularly updated']},
+  {id:'q8',g:'Profile Completeness',l:'Menu or services listed',d:'Items, descriptions and prices if applicable',t:'yn'},
+  {id:'q9',g:'Review Management',l:'Owner responds to reviews',d:'Both positive and negative get replies',t:'sel',opts:['Never','Rarely','Sometimes','Usually','Always promptly']},
+  {id:'q10',g:'Review Management',l:'How often do new reviews come in?',d:'Frequency of customer reviews',t:'sel',opts:['None at all','Very rarely','Occasionally monthly','Regularly weekly','Multiple per week']},
+  {id:'q11',g:'Review Management',l:'Negative reviews handled professionally',d:'Calm professional responses',t:'yn'},
+  {id:'q12',g:'Post Activity',l:'When was the last GBP post?',d:'Google favours active profiles',t:'sel',opts:['Never posted','Over 3 months ago','1 to 3 months ago','Within last month','Within last week']},
+  {id:'q13',g:'Post Activity',l:'How often do they post on GBP?',d:'Regular posting improves local visibility',t:'sel',opts:['Never','Rarely','Once a month','Weekly','Multiple times per week']},
+];
+function renderAuditForm(){
+  const groups={};AQS.forEach(q=>{if(!groups[q.g])groups[q.g]=[];groups[q.g].push(q);});
+  return Object.entries(groups).map(([grp,qs])=>
+    `<div class="aud-sec"><div class="aud-grp">${esc(grp)}</div>${qs.map(q=>
+      `<div class="check-row"><div><div class="ck-lbl">${esc(q.l)}</div><div class="ck-desc">${esc(q.d)}</div></div>
+       <div class="tog-grp">${q.t==='yn'
+         ?`<button class="tog y ${S.auditData[q.id]==='yes'?'on':''}" id="${q.id}-y" onclick="setTog('${q.id}','yes')">Yes</button><button class="tog n ${S.auditData[q.id]==='no'?'on':''}" id="${q.id}-n" onclick="setTog('${q.id}','no')">No</button>`
+         :`<select class="csel" onchange="S.auditData['${q.id}']=this.value"><option value="">Select...</option>${q.opts.map(o=>`<option value="${esc(o)}" ${S.auditData[q.id]===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`
+       }</div></div>`).join('')}</div>`).join('');
+}
+function setTog(id,val){S.auditData[id]=val;g(id+'-y')?.classList.toggle('on',val==='yes');g(id+'-n')?.classList.toggle('on',val==='no');}
+
+async function generateAudit(){
+  const b=S.businesses.find(b=>b.id===S.selId);
+  const btn=g('audit-btn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Generating...';
+  g('audit-out').innerHTML=`<div class="gen"><div class="bspin"></div><div class="spin-l">Auditing ${esc(b.name)}...</div><div class="spin-s">Building visual GBP health report...</div></div>`;
+  const answers=AQS.map(q=>`${q.l}: ${S.auditData[q.id]||'Not answered'}`).join('\n');
+  const prompt=`GBP audit report. Return ONLY valid JSON, no markdown fences.
+Business: ${b.name}, ${b.address}
+Keywords: ${b.keywords?.join(', ')||'not set'}
+Answers: ${answers}
+
+Use this exact JSON structure:
+{"overall_score":85,"grade":"B","summary":"Two sentence summary.","sections":[{"title":"Profile Completeness","score":80,"items":[{"status":"good","finding":"Finding","action":"Action","priority":"low"}]},{"title":"Review Management","score":70,"items":[]},{"title":"Post Activity","score":60,"items":[]}],"strengths":["S1","S2","S3"],"weaknesses":["W1","W2","W3"],"priority_actions":[{"priority":"high","action":"A1"},{"priority":"high","action":"A2"},{"priority":"medium","action":"A3"},{"priority":"medium","action":"A4"},{"priority":"low","action":"A5"}]}`;
+  try{
+    const text=await ai(prompt,2000);
+    const d=JSON.parse(text.replace(/```json|```/g,'').trim());
+    S.lastAudit=text;S.stats.audits++;save();
+    renderAuditReport(d,b.name);
+  }catch(e){g('audit-out').innerHTML=`<div class="alert alert-e">${esc(e.message)}</div>`;}
+  btn.disabled=false;btn.innerHTML='Generate Audit Report';
+}
+function stc(s){return s>=70?'var(--success)':s>=40?'var(--warning)':'var(--danger)';}
+function scc(s){return s>=70?'sg':s>=40?'sw2':'sb2';}
+function renderAuditReport(d,name){
+  const pc=p=>p==='high'?'ph':p==='low'?'pl':'pm';
+  const dc=s=>s==='good'?'dg':s==='bad'?'db':'dw';
+  g('audit-out').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div style="font-size:15px;font-weight:700;">GBP Audit — ${esc(name)}</div>
+      <button class="btn btn-s bsm" onclick="navigator.clipboard.writeText(S.lastAudit)">Copy raw</button>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:grid;grid-template-columns:110px 1fr;gap:24px;align-items:start;">
+        <div style="text-align:center;">
+          <div style="font-size:52px;font-weight:800;color:${stc(d.overall_score)};line-height:1;">${d.overall_score}</div>
+          <div style="font-size:12px;color:var(--g400);">/100</div>
+          <div style="font-size:26px;font-weight:800;color:${stc(d.overall_score)};margin-top:4px;">${d.grade}</div>
+          <div style="font-size:11px;color:var(--g400);margin-top:4px;">GBP Health</div>
+        </div>
+        <div>
+          <div style="font-size:13.5px;color:var(--g600);margin-bottom:18px;line-height:1.6;">${esc(d.summary)}</div>
+          ${d.sections.map(s=>`<div class="sw"><div class="sw-hdr"><span class="sw-lbl">${esc(s.title)}</span><span class="sw-val" style="color:${stc(s.score)}">${s.score}/100</span></div><div class="sw-bg"><div class="sw-fill ${scc(s.score)}" style="width:${s.score}%"></div></div></div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="sw-grid">
+      <div class="scard str"><div class="sc-t">✓ Strengths</div>${d.strengths.map(s=>`<div class="si">${esc(s)}</div>`).join('')}</div>
+      <div class="scard wk"><div class="sc-t">✗ Weaknesses</div>${d.weaknesses.map(s=>`<div class="si">${esc(s)}</div>`).join('')}</div>
+    </div>
+    ${d.sections.map(s=>`<div class="card" style="margin-bottom:14px;"><div class="ptitle">${esc(s.title)}</div>${s.items.map(it=>`<div class="ri"><div class="dot ${dc(it.status)}"></div><div><div class="rfi">${esc(it.finding)}<span class="ptag ${pc(it.priority)}">${it.priority}</span></div><div class="rac">→ ${esc(it.action)}</div></div></div>`).join('')}</div>`).join('')}
+    <div class="card" style="border-left:3px solid var(--primary);"><div class="ptitle" style="color:var(--primary);">⚡ Priority Action Plan</div>
+      ${d.priority_actions.map((a,i)=>`<div class="ri"><div class="dot" style="background:var(--primary);margin-top:6px;"></div><div><div class="rfi">${i+1}. ${esc(a.action)}<span class="ptag ${pc(a.priority)}">${a.priority}</span></div></div></div>`).join('')}
+    </div>`;
+}
+
+/* RICH TEXT EDITOR */
+function edCmd(cmd){document.execCommand(cmd,false,null);g('ed-body')?.focus();}
+function edFmt(tag){if(!tag)return;document.execCommand('formatBlock',false,tag);g('ed-body')?.focus();}
+function edLink(){const url=prompt('Enter URL (include https://):');if(url)document.execCommand('createLink',false,url);g('ed-body')?.focus();}
+function updateWc(){
+  const body=g('ed-body');if(!body)return;
+  S.edContent=body.innerHTML;
+  const wc=(body.innerText||'').trim().split(/\s+/).filter(Boolean).length;
+  const el=g('ed-wc');if(el)el.textContent=wc+' words';
+  const meta=g('ed-meta'),mc=g('meta-cnt');
+  if(meta&&mc){const len=meta.value.length;mc.textContent=len+'/160';mc.style.color=len>160?'var(--danger)':'var(--g400)';}
+}
+function addLabel(lbl){const l=lbl.trim();if(!l)return;if(!S.edLabels.includes(l))S.edLabels.push(l);renderLabels();}
+function removeLabel(lbl){S.edLabels=S.edLabels.filter(x=>x!==lbl);renderLabels();}
+function renderLabels(){const w=g('lbl-wrap');if(!w)return;w.innerHTML=S.edLabels.map(l=>`<span class="lbl-tag" onclick="removeLabel('${esc(l)}')">${esc(l)} ×</span>`).join('');}
+function edCopyText(){navigator.clipboard.writeText((g('ed-title')?.value?g('ed-title').value+'\n\n':'')+(g('ed-body')?.innerText||''));}
+function edCopyHtml(){navigator.clipboard.writeText(`<h1>${g('ed-title')?.value||''}</h1>\n`+(g('ed-body')?.innerHTML||''));}
+
+async function auditEditorBlog(){
+  const bodyText=g('ed-body')?.innerText||'';
+  if(bodyText.trim().length<50){alert('Write more before auditing.');return;}
+  const out=g('ed-audit-out');
+  out.innerHTML='<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--g500);"><div class="spd"></div> Auditing...</div>';
+  const prompt=`SEO audit. Return ONLY valid JSON, no fences.
+Title: ${g('ed-title')?.value||''}
+Keywords: ${g('ed-kw')?.value||'detect from content'}
+Content: ${bodyText.substring(0,2500)}
+{"overall_score":75,"grade":"B","summary":"Two sentences.","word_count":500,"scores":{"keyword_usage":70,"readability":80,"structure":65,"meta_potential":75},"suggested_title":"Better title","meta_description":"Under 160 chars","findings":[{"type":"good","finding":"Finding","fix":"Fix","priority":"low"}]}`;
+  try{
+    const text=await ai(prompt,1500);
+    const d=JSON.parse(text.replace(/```json|```/g,'').trim());
+    const pc=p=>p==='high'?'ph':p==='low'?'pl':'pm';
+    const dc=t=>t==='good'?'dg':t==='bad'?'db':'dw';
+    out.innerHTML=`
+      <div style="text-align:center;padding:10px 0 14px;border-bottom:1px solid var(--g100);margin-bottom:12px;">
+        <div style="font-size:40px;font-weight:800;color:${stc(d.overall_score)};line-height:1;">${d.overall_score}</div>
+        <div style="font-size:20px;font-weight:700;color:${stc(d.overall_score)};">${d.grade}</div>
+        <div style="font-size:11px;color:var(--g400);margin-top:3px;">${d.word_count} words</div>
+      </div>
+      <div style="font-size:12px;color:var(--g600);margin-bottom:12px;line-height:1.5;">${esc(d.summary)}</div>
+      ${Object.entries(d.scores).map(([k,s])=>`<div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;"><span style="color:var(--g600);text-transform:capitalize;">${k.replace(/_/g,' ')}</span><span style="font-weight:600;color:${stc(s)};">${s}</span></div><div style="height:6px;background:var(--g200);border-radius:10px;overflow:hidden;"><div style="height:100%;width:${s}%;background:${stc(s)};border-radius:10px;"></div></div></div>`).join('')}
+      ${d.findings?.slice(0,5).map(f=>`<div style="display:flex;gap:8px;padding:7px 0;border-top:1px solid var(--g100);"><div class="dot ${dc(f.type)}" style="margin-top:4px;flex-shrink:0;"></div><div><div style="font-size:12px;font-weight:500;">${esc(f.finding)}<span class="ptag ${pc(f.priority)}" style="font-size:10px;">${f.priority}</span></div><div style="font-size:11px;color:var(--g500);">→ ${esc(f.fix)}</div></div></div>`).join('')}
+      <div style="margin-top:10px;padding:10px;background:var(--g50);border-radius:var(--rs);"><div style="font-size:11px;font-weight:600;color:var(--g500);margin-bottom:4px;">BETTER TITLE</div><div style="font-size:12px;color:var(--g700);">${esc(d.suggested_title)}</div></div>
+      <div style="margin-top:8px;padding:10px;background:var(--g50);border-radius:var(--rs);"><div style="font-size:11px;font-weight:600;color:var(--g500);margin-bottom:4px;">META DESCRIPTION</div><div style="font-size:12px;color:var(--g700);">${esc(d.meta_description)}</div></div>`;
+  }catch(e){out.innerHTML=`<div style="font-size:12px;color:var(--danger);">${esc(e.message)}</div>`;}
+}
+
+async function suggestKwInto(inputId,btnId){
+  const b=S.businesses.find(b=>b.id===S.selId);
+  const ctx=b?`${b.name} ${b.address}`:v(inputId)||'this business';
+  const btn=g(btnId);const orig=btn.textContent;btn.disabled=true;btn.innerHTML='<span class="spd"></span>';
+  try{const t=await ai(`Suggest 6 SEO keywords for a blog about: "${v('b-topic')||v('ed-kw')||'this local business'}". Context: ${ctx}. Return ONLY comma-separated list.`,100);const curr=v(inputId);g(inputId).value=curr?curr+', '+t.trim():t.trim();}catch(e){alert(e.message);}
+  btn.disabled=false;btn.textContent=orig||'✨';
+}
+
+/* BLOG AI GENERATE */
+async function generateBlog(){
+  const topic=v('b-topic');
+  if(!topic){g('b-err').innerHTML='<div class="alert alert-e">Enter a topic first.</div>';return;}
+  g('b-err').innerHTML='';
+  const b=S.businesses.find(b=>b.id===S.selId);
+  const btn=g('b-gen-btn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Writing...';
+  g('b-out').innerHTML=`<div class="gen"><div class="bspin"></div><div class="spin-l">Writing blog post...</div></div>`;
+  const lens={'short':'400 to 600','medium':'800 to 1000','long':'1500 to 2000'};
+  const prompt=`Write a complete SEO-optimised blog post.
+Topic: ${topic}
+Keywords: ${v('b-kw')||'choose relevant keywords naturally'}
+Tone: ${v('b-tone')}
+Length: ${lens[v('b-len')]||'800 to 1000'} words
+${b?`Business: ${b.name}, ${b.address.split(',').slice(1,3).join(',').trim()}`:''}
+Rules: Use ## for H2, ### for H3, **bold** key terms. Engaging hook. E-E-A-T. Strong CTA. Natural keywords. No full address or phone numbers.`;
+  try{
+    const text=await ai(prompt,3000);
+    const html=text.replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').split(/\n\n+/).map(p=>p.startsWith('<h')?p:`<p>${p.replace(/\n/g,'<br>')}</p>`).join('\n');
+    S.edContent=html;S.edTitle=topic;S.edKw=v('b-kw');S.blogMode='write';
+    renderMain();
+    setTimeout(()=>{const body=g('ed-body');if(body){body.innerHTML=html;updateWc();}const ti=g('ed-title');if(ti)ti.value=S.edTitle;},100);
+  }catch(e){g('b-err').innerHTML=`<div class="alert alert-e">${esc(e.message)}</div>`;g('b-out').innerHTML='';}
+  btn.disabled=false;btn.innerHTML='Write Blog Post';
+}
+
+/* BLOG SEO AUDIT (paste) */
+async function auditBlog(){
+  const blogText=v('b-paste');
+  if(!blogText||blogText.length<50){g('ba-err').innerHTML='<div class="alert alert-e">Paste your blog content first.</div>';return;}
+  g('ba-err').innerHTML='';
+  const btn=g('ba-btn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Auditing...';
+  g('ba-out').innerHTML=`<div class="gen"><div class="bspin"></div><div class="spin-l">Auditing your blog...</div></div>`;
+  const prompt=`SEO content audit. Return ONLY valid JSON, no markdown fences.
+Keywords: ${v('ba-kw')||'detect from content'}
+Content: ${blogText.substring(0,3000)}
+{"overall_score":75,"grade":"B","summary":"Two sentences.","word_count":500,"scores":{"keyword_usage":70,"readability":80,"structure":65,"meta_potential":75},"suggested_title":"Better title","meta_description":"Under 160 chars","findings":[{"type":"good","finding":"Finding","fix":"Fix","priority":"low"}],"missing_elements":["item"],"keyword_suggestions":["kw1","kw2","kw3"]}`;
+  try{
+    const text=await ai(prompt,2000);
+    const d=JSON.parse(text.replace(/```json|```/g,'').trim());
+    const pc=p=>p==='high'?'ph':p==='low'?'pl':'pm';const dc=t=>t==='good'?'dg':t==='bad'?'db':'dw';
+    g('ba-out').innerHTML=`
+      <div class="card" style="margin-bottom:14px;"><div style="display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:start;">
+        <div style="text-align:center;"><div style="font-size:48px;font-weight:800;color:${stc(d.overall_score)};line-height:1;">${d.overall_score}</div><div style="font-size:22px;font-weight:700;color:${stc(d.overall_score)};">${d.grade}</div><div style="font-size:11px;color:var(--g400);margin-top:4px;">${d.word_count} words</div></div>
+        <div><div style="font-size:13.5px;color:var(--g600);margin-bottom:16px;line-height:1.6;">${esc(d.summary)}</div>
+          ${Object.entries(d.scores).map(([k,s])=>`<div class="sw"><div class="sw-hdr"><span class="sw-lbl" style="text-transform:capitalize;">${k.replace(/_/g,' ')}</span><span class="sw-val" style="color:${stc(s)};">${s}/100</span></div><div class="sw-bg"><div class="sw-fill ${scc(s)}" style="width:${s}%"></div></div></div>`).join('')}
+        </div>
+      </div></div>
+      <div class="card" style="margin-bottom:14px;"><div class="ptitle">Suggestions</div>
+        <div style="margin-bottom:10px;"><div style="font-size:12px;font-weight:500;color:var(--g600);margin-bottom:4px;">Better SEO Title</div><div style="padding:9px 12px;background:var(--g50);border-radius:var(--rs);font-size:13.5px;">${esc(d.suggested_title)}</div></div>
+        <div><div style="font-size:12px;font-weight:500;color:var(--g600);margin-bottom:4px;">Meta Description</div><div style="padding:9px 12px;background:var(--g50);border-radius:var(--rs);font-size:13.5px;">${esc(d.meta_description)}</div></div>
+        ${d.keyword_suggestions?.length?`<div style="margin-top:10px;"><div style="font-size:12px;font-weight:500;color:var(--g600);margin-bottom:6px;">Keyword Suggestions</div>${d.keyword_suggestions.map(k=>`<span class="kw-tag" style="cursor:default;margin:3px;">${esc(k)}</span>`).join('')}</div>`:''}
+      </div>
+      <div class="card"><div class="ptitle">Detailed Findings</div>${d.findings.map(f=>`<div class="ri"><div class="dot ${dc(f.type)}"></div><div><div class="rfi">${esc(f.finding)}<span class="ptag ${pc(f.priority)}">${f.priority}</span></div><div class="rac">→ ${esc(f.fix)}</div></div></div>`).join('')}</div>`;
+  }catch(e){g('ba-err').innerHTML=`<div class="alert alert-e">${esc(e.message)}</div>`;g('ba-out').innerHTML='';}
+  btn.disabled=false;btn.innerHTML='Audit My Blog';
+}
+
+/* RENDER */
+function renderSB(){
+  const list=g('sb-list');
+  if(!S.businesses.length){list.innerHTML='<div style="padding:8px 6px;font-size:12px;color:var(--g400);text-align:center;">No businesses yet</div>';return;}
+  list.innerHTML=S.businesses.map(b=>`<div class="biz-card ${S.selId===b.id?'sel':''}" onclick="selectBiz('${b.id}')">
+    <div style="min-width:0;"><div class="biz-n">${esc(b.name)}</div><div class="biz-a">${esc(b.address)}</div></div>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:${S.selId===b.id?'var(--primary)':'var(--g300)'};flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>`).join('');
+}
+
+function renderMain(){
+  const el=g('main');
+  if(!S.selId){el.innerHTML=renderDash();return;}
+  const b=S.businesses.find(b=>b.id===S.selId);
+  if(!b){el.innerHTML=renderDash();return;}
+  const links=[
+    b.gbpLink?`<a class="biz-lnk" href="${b.gbpLink}" target="_blank"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>GBP Profile</a>`:'',
+    b.mapLink?`<a class="biz-lnk" href="${b.mapLink}" target="_blank"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>Map</a>`:'',
+    b.overviewLink?`<a class="biz-lnk" href="${b.overviewLink}" target="_blank"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Overview</a>`:'',
+  ].filter(Boolean).join('');
+  el.innerHTML=`<div class="biz-hdr">
+    <div><h2>${esc(b.name)}</h2>
+      <div class="biz-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(b.address)}</div>
+      <div class="biz-links">${links}</div>
+    </div>
+    <div class="tab-btns">
+      <button class="tab-btn ${S.tab==='blog'?'active':''}" onclick="setTab('blog')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4z"/></svg>Blog Writer</button>
+      <button class="tab-btn ${S.tab==='audit'?'active':''}" onclick="setTab('audit')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>Audit Report</button>
+      <button class="tab-btn ${S.tab==='content'?'active':''}" onclick="setTab('content')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Content Plan</button>
+      <button class="tab-btn" onclick="openModal('${b.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4z"/></svg>Edit</button>
+    </div>
+  </div>
+  <div id="tab-area">${S.tab==='content'?renderContentTab(b):S.tab==='audit'?renderAuditTab(b):renderBlogTab(b)}</div>`;
+  if(S.tab==='content') renderPKw();
+  if(S.tab==='audit') setTimeout(()=>{const fa=g('aud-form');if(fa)fa.innerHTML=renderAuditForm();},10);
+  if(S.tab==='blog'&&S.blogMode==='write') setTimeout(()=>{
+    const body=g('ed-body');if(body&&S.edContent)body.innerHTML=S.edContent;
+    const ti=g('ed-title');if(ti&&S.edTitle)ti.value=S.edTitle;
+    const kw=g('ed-kw');if(kw&&S.edKw)kw.value=S.edKw;
+    renderLabels();updateWc();
+  },50);
+}
+
+function setTab(t){S.tab=t;renderMain();}
+function setBlogMode(m){S.blogMode=m;renderMain();}
+
+function renderContentTab(b){
+  return `<div class="two-col">
+    <div class="card">
+      <div class="ptitle">Generate Content Plan</div>
+      <div class="fg"><label>Number of posts</label>
+        <select id="days-sel" style="width:100%;padding:9px 12px;border:1px solid var(--g300);border-radius:var(--rs);font-size:13.5px;font-family:inherit;">
+          <option value="6">6 posts (1 per category)</option><option value="10" selected>10 posts</option><option value="20">20 posts</option><option value="30">30 posts (full month)</option>
+        </select>
+      </div>
+      <div class="fg"><label>SEO Keywords</label>
+        <div class="kw-wrap" id="p-kw" onclick="this.querySelector('input')?.focus()"></div>
+        <button class="btn btn-s bsm" id="p-kw-btn" onclick="pSuggestKw()" style="margin-top:8px;">✨ Auto-Suggest</button>
+        <div class="hint">Leave blank to let AI choose</div>
+      </div>
+      <div style="padding:10px 12px;background:var(--g50);border-radius:var(--rs);margin-bottom:14px;font-size:12px;color:var(--g600);">
+        <div style="font-weight:600;margin-bottom:6px;">Content rotation:</div>
+        ${CATS.map((c,i)=>`<div style="padding:2px 0;">Post ${i+1}: <span style="font-weight:500;">${c}</span></div>`).join('')}
+        <div style="color:var(--g400);margin-top:4px;">Repeats for longer plans</div>
+      </div>
+      <button class="btn btn-p bfull" id="gen-btn" onclick="generateContent()">Generate Content Plan</button>
+    </div>
+    <div id="content-out">
+      ${S.savedContent&&S.savedContent.bizId===b.id
+        ?S.savedContent.html
+        :'<div class="empty"><div class="ei">📅</div><h3>No Content Plan Yet</h3><p>Generate a content calendar using your 6-category strategy.</p></div>'}
+    </div>
+  </div>`;
+}
+
+function renderAuditTab(b){
+  return `<div class="two-col">
+    <div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="ptitle">Profile Details</div>
+        <div class="fg"><label>Website URL (optional)</label><input type="text" id="audit-url" placeholder="https://restaurant.com" /></div>
+        <button class="btn btn-p bfull" id="audit-btn" onclick="generateAudit()">Generate Audit Report</button>
+      </div>
+      <div class="card" style="max-height:55vh;overflow-y:auto;">
+        <div class="ptitle">Profile Checklist</div>
+        <div id="aud-form"></div>
+      </div>
+    </div>
+    <div id="audit-out"><div class="empty"><div class="ei">🔍</div><h3>No Audit Yet</h3><p>Fill the checklist and generate a visual GBP health report for ${esc(b.name)}.</p></div></div>
+  </div>`;
+}
+
+function renderBlogTab(b){
+  return `<div>
+    <div class="blog-tabs">
+      <button class="bmt ${S.blogMode==='write'?'active':''}" onclick="setBlogMode('write')">✍️ Write Blog</button>
+      <button class="bmt ${S.blogMode==='generate'?'active':''}" onclick="setBlogMode('generate')">🤖 AI Generate</button>
+      <button class="bmt ${S.blogMode==='audit'?'active':''}" onclick="setBlogMode('audit')">🔍 SEO Audit</button>
+    </div>
+    ${S.blogMode==='write'?renderEditor():S.blogMode==='generate'?renderBlogGen():renderBlogAuditMode()}
+  </div>`;
+}
+
+function renderEditor(){
+  return `<div class="ed-layout">
+    <div class="ed-shell">
+      <div class="ed-tb">
+        <select class="tb-sel" onchange="edFmt(this.value);this.value=''">
+          <option value="">Paragraph</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="blockquote">Quote</option>
+        </select>
+        <div class="tb-sep"></div>
+        <button class="tbb" onmousedown="event.preventDefault();edCmd('bold')" title="Bold"><b>B</b></button>
+        <button class="tbb" onmousedown="event.preventDefault();edCmd('italic')" title="Italic"><i>I</i></button>
+        <button class="tbb" onmousedown="event.preventDefault();edCmd('underline')" title="Underline"><u>U</u></button>
+        <button class="tbb" onmousedown="event.preventDefault();edCmd('strikeThrough')" title="Strikethrough"><s>S</s></button>
+        <div class="tb-sep"></div>
+        <button class="tbb" onmousedown="event.preventDefault();edCmd('insertUnorderedList')" title="Bullet list">• List</button>
+        <button class="tbb" onmousedown="event.preventDefault();edCmd('insertOrderedList')" title="Numbered">1. List</button>
+        <div class="tb-sep"></div>
+        <button class="tbb" onmousedown="event.preventDefault();edCmd('justifyLeft')" title="Left">⬤≡</button>
+        <button class="tbb" onmousedown="event.preventDefault();edCmd('justifyCenter')" title="Center">≡≡</button>
+        <button class="tbb" onmousedown="event.preventDefault();edCmd('justifyRight')" title="Right">≡⬤</button>
+        <div class="tb-sep"></div>
+        <button class="tbb" onmousedown="event.preventDefault();edLink()" title="Insert link">🔗 Link</button>
+        <button class="tbb" onmousedown="event.preventDefault();edCmd('removeFormat')" title="Clear">✕ Clear</button>
+        <div class="tb-sep"></div>
+        <button class="tbb" onmousedown="event.preventDefault();edCmd('undo')" title="Undo">↩</button>
+        <button class="tbb" onmousedown="event.preventDefault();edCmd('redo')" title="Redo">↪</button>
+      </div>
+      <input class="ed-title" id="ed-title" type="text" placeholder="Blog post title..." oninput="S.edTitle=this.value" />
+      <div class="ed-body" id="ed-body" contenteditable="true" oninput="updateWc()"></div>
+      <div class="ed-foot">
+        <span class="wc-lbl" id="ed-wc">0 words</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-s bsm" onclick="edCopyText()">Copy text</button>
+          <button class="btn btn-s bsm" onclick="edCopyHtml()">Copy HTML</button>
+          <button class="btn btn-p bsm" onclick="auditEditorBlog()">🔍 Audit SEO</button>
+        </div>
+      </div>
+    </div>
+    <div class="ed-sb">
+      <div class="sc2">
+        <div class="sc2-t">SEO Settings</div>
+        <div class="scf"><label>Focus Keywords</label>
+          <div style="display:flex;gap:6px;"><input type="text" id="ed-kw" placeholder="e.g. Lisbon restaurant" style="flex:1;" oninput="S.edKw=this.value" /><button class="btn btn-s bsm" id="ed-kw-btn" onclick="suggestKwInto('ed-kw','ed-kw-btn')">✨</button></div>
+        </div>
+        <div class="scf"><label>Meta Description</label>
+          <textarea id="ed-meta" placeholder="Page description under 160 chars..." style="min-height:54px;" oninput="S.edMeta=this.value;updateWc()"></textarea>
+          <div style="font-size:11px;color:var(--g400);margin-top:3px;" id="meta-cnt">0/160</div>
+        </div>
+      </div>
+      <div class="sc2">
+        <div class="sc2-t">Labels / Tags</div>
+        <div id="lbl-wrap"></div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <input type="text" id="lbl-inp" placeholder="Add label..." style="flex:1;padding:6px 9px;border:1px solid var(--g300);border-radius:var(--rs);font-size:12.5px;font-family:inherit;" onkeydown="if(event.key==='Enter'){addLabel(this.value);this.value='';event.preventDefault();}"/>
+          <button class="btn btn-s bsm" onclick="addLabel(g('lbl-inp').value);g('lbl-inp').value=''">+</button>
+        </div>
+      </div>
+      <div class="sc2">
+        <div class="sc2-t">SEO Audit Results</div>
+        <div id="ed-audit-out" style="font-size:12.5px;color:var(--g400);">Click "Audit SEO" above to check your writing.</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderBlogGen(){
+  return `<div class="two-col">
+    <div class="card" style="position:sticky;top:20px;">
+      <div class="ptitle">AI Blog Settings</div>
+      <div class="fg"><label>Topic / Title *</label><input type="text" id="b-topic" placeholder="e.g. Best seafood in Lisbon 2025" /></div>
+      <div class="fg"><label>Target Keywords</label>
+        <div style="display:flex;gap:7px;"><input type="text" id="b-kw" placeholder="e.g. Lisbon dining, Portuguese food" style="flex:1;" /><button class="btn btn-s bsm" id="b-kw-btn" onclick="suggestKwInto('b-kw','b-kw-btn')">✨</button></div>
+      </div>
+      <div class="fg"><label>Tone</label>
+        <select id="b-tone" style="width:100%;padding:9px 12px;border:1px solid var(--g300);border-radius:var(--rs);font-size:13.5px;font-family:inherit;">
+          <option value="informative and friendly">Informative & friendly</option><option value="professional and authoritative">Professional & authoritative</option><option value="conversational and engaging">Conversational & engaging</option><option value="local and authentic">Local & authentic</option>
+        </select>
+      </div>
+      <div class="fg"><label>Length</label>
+        <select id="b-len" style="width:100%;padding:9px 12px;border:1px solid var(--g300);border-radius:var(--rs);font-size:13.5px;font-family:inherit;">
+          <option value="short">Short (400–600 words)</option><option value="medium" selected>Medium (800–1,000 words)</option><option value="long">Long (1,500–2,000 words)</option>
+        </select>
+      </div>
+      <div id="b-err"></div>
+      <button class="btn btn-p bfull" id="b-gen-btn" onclick="generateBlog()">Write Blog Post</button>
+      <div style="margin-top:10px;font-size:12px;color:var(--g400);text-align:center;">Result opens in Write Blog tab for editing</div>
+    </div>
+    <div class="card" id="b-out"><div class="empty" style="padding:32px 12px;"><div class="ei">🤖</div><h3>AI will write your blog</h3><p>Result loads into Write Blog tab where you can edit freely.</p></div></div>
+  </div>`;
+}
+
+function renderBlogAuditMode(){
+  return `<div class="two-col">
+    <div class="card" style="position:sticky;top:20px;">
+      <div class="ptitle">Audit Settings</div>
+      <div class="fg"><label>Focus Keywords</label>
+        <div style="display:flex;gap:7px;"><input type="text" id="ba-kw" placeholder="e.g. Lisbon restaurant" style="flex:1;" /><button class="btn btn-s bsm" id="ba-kw-btn" onclick="suggestKwInto('ba-kw','ba-kw-btn')">✨</button></div>
+        <div class="hint">Keywords you targeted in your writing</div>
+      </div>
+      <div class="fg"><label>Paste Your Blog Content *</label><textarea id="b-paste" placeholder="Paste your full blog post here..." style="min-height:280px;"></textarea></div>
+      <div id="ba-err"></div>
+      <button class="btn btn-p bfull" id="ba-btn" onclick="auditBlog()">Audit My Blog</button>
+    </div>
+    <div id="ba-out"><div class="empty" style="padding:32px 12px;"><div class="ei">🔍</div><h3>Paste your blog to audit</h3><p>Get SEO score, keyword check, heading structure, and improvement suggestions.</p></div></div>
+  </div>`;
+}
+
+function renderDash(){
+  const recent=[...S.businesses].reverse().slice(0,3);
+  return `<div class="hero"><h1>Welcome to SEO & GBP Manager</h1><p>AI-powered command center for Local SEO, GBP Content, and Auditing. Powered by Gemini API — free tier.</p></div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-lbl">Businesses Managed</div><div class="stat-num">${S.businesses.length}</div><div style="font-size:12px;color:var(--primary);margin-top:8px;cursor:pointer;" onclick="openModal()">Add New →</div></div>
+      <div class="stat-card"><div class="stat-lbl">Posts Generated</div><div class="stat-num">${S.stats.posts}</div><div style="font-size:12px;color:var(--g400);margin-top:8px;">Across all accounts</div></div>
+      <div class="stat-card"><div class="stat-lbl">Audits Performed</div><div class="stat-num">${S.stats.audits}</div><div style="font-size:12px;color:var(--g400);margin-top:8px;">Health checks done</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><div class="ptitle" style="margin:0;">Recent Businesses</div><button class="btn btn-s bsm" onclick="openModal()">+ Add</button></div>
+        ${!recent.length?`<div class="empty" style="padding:20px 12px;"><h3>No businesses yet</h3><p>Add your first GBP client.</p><button class="btn btn-p bsm" onclick="openModal()">Add Business</button></div>`
+          :recent.map(b=>`<div style="padding:10px 0;border-bottom:1px solid var(--g100);cursor:pointer;" onclick="selectBiz('${b.id}')"><div style="font-size:14px;font-weight:500;">${esc(b.name)}</div><div style="font-size:12px;color:var(--g400);margin-top:2px;">${esc(b.address)}</div></div>`).join('')}
+      </div>
+      <div class="card"><div class="ptitle">Quick Actions</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          ${S.businesses.length
+            ?`<button class="btn btn-p" style="justify-content:flex-start;" onclick="selectBiz('${S.businesses[0].id}')">📝 &nbsp;Generate content plan</button>
+               <button class="btn btn-s" style="justify-content:flex-start;" onclick="S.selId='${S.businesses[0].id}';setTab('audit')">🔍 &nbsp;Run GBP audit</button>
+               <button class="btn btn-s" style="justify-content:flex-start;" onclick="S.selId='${S.businesses[0].id}';setTab('blog')">✍️ &nbsp;Write or audit a blog</button>`
+            :`<button class="btn btn-p" style="justify-content:flex-start;" onclick="openModal()">➕ &nbsp;Add your first business</button>`}
+          <button class="btn btn-s" style="justify-content:flex-start;" onclick="openModal()">➕ &nbsp;Add new business</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* HELPERS */
+const g=id=>document.getElementById(id);
+const v=id=>document.getElementById(id)?.value?.trim()||'';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const setOut=(id,html)=>{const el=g(id);if(el)el.innerHTML=html;};
+
+/* INIT */
+function init(){load();renderSB();renderMain();}
+init();
+</script>
+</body>
+</html>
